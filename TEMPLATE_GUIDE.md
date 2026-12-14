@@ -18,11 +18,10 @@
 | | `vecin(a)` | `vector` や `array` の全要素を一括入力 |
 | | `cout << vec` | 配列・集合の中身を `{a,b,c}` 形式で出力 |
 | | `yesno(b)` | `true` なら `"Yes"`、`false` なら `"No"` を出力 |
-| **配列・グリッド** | `make_vector(...)` | 多次元 `vector` を任意の初期値で生成 |
+| **配列** | `make_vector(...)` | 多次元 `vector` を任意の初期値で生成 |
 | | `SORT(a)` / `RSORT(a)` | 昇順ソート / 降順ソート |
 | | `REVERSE(a)` | 配列や文字列を反転 |
-| | `rotate(S)` | 2次元グリッドを**反時計回りに90度回転**した配列を返す |
-| | `sumvec(a)` / `sumvec2d(A)` | 1次元 / 2次元の配列を **in-place で累積和** に変換 |
+| | `sumvec(a)` | 1次元配列を **in-place で累積和** に変換 |
 | **比較更新** | `chmax(a, b)` / `chmin(a, b)` | 最大値 / 最小値の更新 |
 | **数学** | `square(a)` | $a^2$ を返す |
 | | `intpow(a, b)` | 繰り返し二乗法で $a^b$ を計算 |
@@ -30,7 +29,6 @@
 | **`pair` 関連** | `cin >> p` / `cout << p` | `pair` の直接入力 / `(first, second)` 形式での出力 |
 | | `p1 + p2` / `p1 - p2` | `pair` 同士の成分ごとの足し算・引き算 |
 | | `sqabs(p)` | `pair` $(x, y)$ に対し $x^2 + y^2$ を返す |
-| | `dirvec(a, b)` | 2点 `a`, `b` を結ぶ直線の **正規化された方向ベクトル** を返す |
 
 ---
 
@@ -200,7 +198,7 @@ yesno(x+y <= 10 && x*y <= 20);
 
 ---
 
-## 3. 配列・グリッド操作関数
+## 3. 配列操作関数
 
 ### `make_vector`（多次元 `vector` 生成）
 ```cpp
@@ -243,69 +241,20 @@ if (SORT(A) == SORT(B)) { // ソートした結果をその場で比較
 <br>
 <br>
 
-### `rotate(S)`（2次元配列の90度回転）
-```cpp
-template <typename T> vector<T> rotate(const vector<T> &S) {
-    assert(!S.empty());
-    int h = S.size(), w = S[0].size();
-    vector<T> res(w);
-    for (int i = 0; i < w; i++) res[i].resize(h);
-    for (int i = 0; i < w; i++) {
-        for (int j = 0; j < h; j++) {
-            res[i][j] = S[j][w - 1 - i];
-        }
-    }
-    return res;
-}
-```
-2次元配列（サイズ $H \times W$）を **反時計回りに90度回転** した新しい2次元配列（サイズ $W \times H$）を返します。
-- `vector<string>` にも `vector<vector<ll>>` にも使えます。
-- 180度回転は `rotate(rotate(S))`、時計回り90度回転は3回重ねて `rotate(rotate(rotate(S)))` と書けます。
-
-**使用例**
-```cpp
-vector<string> S = {"ABC", "DEF"};
-S = rotate(S);
-// 結果:
-// CF
-// BE
-// AD
-```
-
-<br>
-<br>
-
-### `sumvec(a)` / `sumvec2d(A)`（in-place 累積和）
+### `sumvec(a)`（in-place 累積和）
 ```cpp
 template <typename T> T &sumvec(T &a) {
     for (size_t i = 1; i < a.size(); i++) a[i] += a[i - 1];
     return a;
 }
-
-template <typename T> vector<vector<T>> &sumvec2d(vector<vector<T>> &A) {
-    ll h = A.size();
-    if (h == 0) return A;
-    ll w = A[0].size();
-    for (ll i = 0; i < h; i++) for (ll j = 1; j < w; j++) A[i][j] += A[i][j - 1];
-    for (ll j = 0; j < w; j++) for (ll i = 1; i < h; i++) A[i][j] += A[i - 1][j];
-    return A;
-}
 ```
-元の配列を直接書き換えて累積和に変換し、その参照を返します。
-- **1次元 `sumvec(A)`**: `vector` や `array`、`deque` に使え、`A[i]` が $A_0 + A_1 + \dots + A_i$ になります。
-- **2次元 `sumvec2d(A)`**: `A[i][j]` が左上 `(0, 0)` から `(i, j)` までの長方形領域の総和になります。
+元の配列を直接書き換えて累積和に変換し、その参照を返します。`vector` や `array`、`deque` に使え、`A[i]` が $A_0 + A_1 + \dots + A_i$ になります。
 
 **使用例**
 ```cpp
 // 1次元累積和: 閉区間 [l, r] の和
 sumvec(A);
-ll s = A[r] - A[l-1];
-
-// 2次元累積和: [x1, x2] × [y1, y2] の和を求める
-auto S = make_vector(h+1, w+1, 0LL);
-for(ll i = 1; i <= h; i++)for(ll j = 1; j <= w; j++) cin >> S[i][j];
-sumvec2d(S);
-ll rect_sum = S[x2][y2] - S[x1-1][y2] - S[x2][y1-1] + S[x1-1][y1-1];
+ll s = A[r] - A[l - 1];
 ```
 
 <br>
@@ -349,17 +298,16 @@ if (chmin(dist[to], dist[v] + cost)) {
 
 ### `square(a)`
 ```cpp
-template <typename T> auto square(T a) {
-    using Ret = conditional_t<is_integral_v<T> && (sizeof(T) < sizeof(ll)), ll, T>;
-    return Ret(a) * Ret(a);
+template <typename T> T square(T a) {
+    return a * a;
 }
 ```
-- `a` の2乗を返します。特に`a`が複雑な式であるときに便利です。
-- 引数が `int` などの32bit以下の整数型であっても自動で `ll` に昇格してから掛け算するため、オーバーフローを防げます（`double` や `mint` を渡した場合はそのままの型で計算されます）。
+- 引数 `a` の2乗（`a * a`）を返します。特に `a` が複雑な式であるときに同じ式を2回書かずに済み便利です。
+- 引数の型 `T` のまま計算されるため、大きな整数を渡す場合は `ll` で渡してください（`int` のままだとオーバーフローする可能性があります）。
 
 **使用例**
 ```cpp
-ll d = square(x1 - x2); // x1, x2 が int でも ll で安全に2乗される
+ll d = square(x1 - x2); // x1, x2 が ll なら ll で安全に2乗される
 ```
 
 <br>
@@ -470,36 +418,4 @@ template <typename T, typename U> auto sqabs(const pair<T, U>& a) {
 pair<ll, ll> p1 = {3, 5}, p2 = {1, 2};
 ll d2 = sqabs(p1 - p2); // (3-1)^2 + (5-2)^2 = 13
 if (sqabs(p1 - p2) <= square(r)) { ... }
-```
-
-<br>
-<br>
-
-### 直線の傾きの正規化ベクトル `dirvec(a, b)`
-```cpp
-pair<ll, ll> dirvec(pair<ll, ll> a, pair<ll, ll> b) {
-    ll dx = a.first - b.first, dy = a.second - b.second;
-    if (dx == 0 && dy == 0) return pair(0, 0);
-    else if (dx == 0) return pair(0, 1);
-    else if (dy == 0) return pair(1, 0);
-    if (dx < 0) { dx = -dx; dy = -dy; }
-    ll g = gcd(dx, abs(dy));
-    dx /= g, dy /= g;
-    return pair(dx, dy);
-}
-```
-2点 `a`, `b` を結ぶ直線の方向ベクトル $(dx, dy)$ を、最大公約数で割り、かつ符号を揃えて一意な形に正規化します。直線の傾きが関係する問題で便利です。
-- `a == b` のとき：`(0, 0)`
-- 縦の直線（$dx = 0$）のとき：`(0, 1)`
-- 横の直線（$dy = 0$）のとき：`(1, 0)`
-- それ以外：**`dx > 0`** かつ **$\gcd(dx, |dy|) = 1$** となる `(dx, dy)`
-
-**使用例**
-```cpp
-// 点 a, b, c が同一直線上にあるかの判定（a != b, a != c）
-if (dirvec(a, b) == dirvec(a, c)) { ... }
-
-// 直線の傾きごとに個数を集計する
-map<pair<ll, ll>, ll> slope_cnt;
-slope_cnt[dirvec({0, 0}, {x, y})]++;
 ```
