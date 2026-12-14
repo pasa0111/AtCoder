@@ -143,33 +143,22 @@ deque<ll> D(n); vecin(D);
 template <ranges::range R>
 requires(!is_convertible_v<R, string_view>)
 ostream &operator<<(ostream &os, const R &a) {
-    if constexpr (is_same_v<ranges::range_value_t<R>, string>) {
-        bool f = true;
-        for (const auto &x : a) {
-            if (!f) os << '\n';
-            f = false;
-            os << x;
-        }
-        return os;
-    } else {
-        os << "{";
-        bool f = 1;
-        for (const auto &x : a) {
-            if (!f) os << ",";
-            f = 0;
-            os << x;
-        }
-        return os << "}";
+    os << "{";
+    bool f = 1;
+    for (const auto &x : a) {
+        if (!f) os << ",";
+        f = 0;
+        os << x;
     }
+    return os << "}";
 }
 ```
-- `.begin()` と `.end()` を持つコンテナの要素 $x_1, x_2, \dots$ を `{x1,x2,...}` の形式で出力します。ただし、`vector<string>` は各文字列 $S_1, S_2, \dots$ をこの順で改行区切りで出力します。
+- `.begin()` と `.end()` を持つコンテナの要素 $x_1, x_2, \dots$ を `{x1,x2,...}` の形式で出力します（`string` は除外されているため通常通り出力されます）。
 - [後述](#pair-の入出力-operator-operator)する`pair`の出力と合わせると`map`の出力もできます。
 
 **使用例**
 ```cpp
 cout << A << el;   // vector や set は "{1,2,3}" の形式で出力
-cout << S << el;   // vector<string> のときだけ、各行が改行区切りで綺麗に出力される
 cout << M << el;   // mapは {(key,value),...} の形式で出力
 ```
 
