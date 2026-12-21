@@ -86,16 +86,17 @@ int main(){
     sort(SL.begin(), SL.end(), [](pair<ll,ll> a, pair<ll,ll> b){
         return a.first+a.second < b.first+b.second;
     });
-    vector<ll> I;
-    for(auto [s,l]:SL){
-        I.push_back(s+m);
-        I.push_back(s+l);
+    vector<ll> I(2*n);
+    for(ll i = 0; i < n; i++){
+        auto [s,l] = SL[i];
+        I[2*i] = s+m;
+        I[2*i+1] = s+l;
     }
     SORT(I);
     I.erase(unique(I.begin(), I.end()), I.end());
-    auto get_id = [I](ll x){
+    auto get_id = [&I](ll x){
         auto it = lower_bound(I.begin(), I.end(), x);
-        assert(*it == x);
+        assert(it != I.end() && *it == x);
         return it-I.begin();
     };
     ll lim = I.size()+10;
