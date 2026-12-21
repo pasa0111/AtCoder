@@ -1416,7 +1416,7 @@
       "    if(h == 0) return A;",
       "    ll w = A[0].size();",
       "    for(ll i = 0; i < h; i++)for(ll j = 1; j < w; j++) A[i][j] += A[i][j-1];",
-      "    for(ll j = 0; j < w; j++)for(ll i = 1; i < h; i++) A[i][j] += A[i-1][j];",
+      "    for(ll i = 1; i < h; i++)for(ll j = 0; j < w; j++) A[i][j] += A[i-1][j];",
       "    return A;",
       "}"
     ],
@@ -1455,6 +1455,30 @@
       ""
     ],
     "description": "２点間の方向ベクトル"
+  },
+
+  "tree_parent": {
+    "prefix": "tree_parent",
+    "body": [
+      "vector<ll> tree_parent(const vector<vector<ll>>& G, ll root = 0){",
+      "    vector<ll> P(G.size(),-1);",
+      "    if(root < 0 || ssize(G) <= root) return P;",
+      "    P[root] = -1;",
+      "    queue<ll> Q; Q.push(root);",
+      "    vector<bool> V(G.size(),false); V[root] = true;",
+      "    while(!Q.empty()){",
+      "        ll now = Q.front(); Q.pop();",
+      "        for(ll to:G[now]){",
+      "            if(V[to]) continue;",
+      "            V[to] = true;",
+      "            P[to] = now;",
+      "            Q.push(to);",
+      "        }",
+      "    }",
+      "    return P;",
+      "}"
+    ],
+    "description": "木であるグラフに対して親を求める関数"
   }
 
 }
